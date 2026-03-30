@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Scanner</title>
+
+    <script src="https://unpkg.com/@zxing/library@latest/umd/index.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500&display=swap"
+        rel="stylesheet">
+</head>
+
+<body class="bg-[#121212] text-gray-200 flex flex-col items-center justify-center min-h-screen p-6 font-[Inter]">
+
+    <main class="flex flex-col items-center gap-8">
+
+        <h1 class="font-[Cinzel] text-3xl tracking-wide text-gray-300">
+            Scanner
+        </h1>
+
+        <div class="flex gap-4">
+            <button id="startButton" class="px-6 py-2.5 rounded-lg bg-[#2a2a2a] border border-gray-600 hover:bg-[#333] transition text-sm">
+                Start
+            </button>
+
+            <button id="resetButton" class="px-6 py-2.5 rounded-lg bg-[#1f1f1f] border border-gray-700 hover:bg-[#2a2a2a] transition text-sm">
+                Reset
+            </button>
+        </div>
+
+        <div class="bg-[#1a1a1a] p-4 rounded-xl border border-gray-700 shadow-md">
+            <video id="video" class="w-[320px] h-[220px] rounded-md bg-black"></video>
+        </div>
+
+        <div id="sourceSelectPanel" class="hidden flex flex-col items-center gap-2">
+            <label class="text-gray-400 text-sm">Camera</label>
+            <select id="sourceSelect" class="bg-[#1a1a1a] border border-gray-600 rounded-md px-3 py-2 text-sm"></select>
+        </div>
+
+        <div class="flex flex-col items-center gap-2">
+            <span class="text-gray-400 text-sm">Result</span>
+
+            <div id="result" class="w-52 h-14 flex items-center justify-center bg-[#1a1a1a] border border-gray-700 rounded-lg text-sm"></div>
+        </div>
+
+        <div>
+            <input type="number" id="search-with-code-codebar" style="background-color: aqua;">
+            <input type="button" value="Go" style="background-color: aqua;"
+                onclick="window.location.href = `/src/public/product.html?code=${document.querySelector('#search-with-code-codebar').value}`;">
+        </div>
+
+    </main>
+
+    <script>
+window.addEventListener('load', function () {
+
+    const codeReader = new ZXing.BrowserMultiFormatReader();
+    const sourceSelect = document.getElementById('sourceSelect');
+    const resultDiv = document.getElementById('result');
+
+    let currentStream = null;
+
+    async function initDevices() {
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        currentStream = stream;
+
+        const devices = await navigator.mediaDevices.enumerateDevices();
+
+        const videoDevices = devices.filter(d => d.kind === "videoinput");
+
+        console.log("Video devices:", videoDevices);
+
+        if (videoDevices.length === 0) {
+            resultDiv.innerHTML = "⚠️ No camera detected";
+            return;
+        }
+
+        sourceSelect.innerHTML = "";
+
+        videoDevices.forEach((device, index) => {
+            const option = document.createElement('option');
+            option.value = device.deviceId;
+            option.text = device.label || `Camera ${index + 1}`;
+            sourceSelect.appendChild(option);
+        });
+
+        if (videoDevices.length > 1) {
+            document.getElementById('sourceSelectPanel').classList.remove('hidden');
+        }
+
+    } catch (err) {
+        console.error(err);
+
+        if (err.name === "NotFoundError") {
+            resultDiv.innerHTML = "❌ No camera available on this device";
+        } else if (err.name === "NotAllowedError") {
+            resultDiv.innerHTML = "🔒 Camera permission denied";
+        } else {
+            resultDiv.innerHTML = "Camera error";
+        }
+    }
+}
+
+    async function startScanner() {
+    try {
+        // stop ancien stream si existant
+        if (currentStream) {
+            currentStream.getTracks().forEach(track => track.stop());
+        }
+
+        // Vérifier qu'il y a des caméras
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const videoDevices = devices.filter(d => d.kind === "videoinput");
+
+        if (videoDevices.length === 0) {
+            resultDiv.innerHTML = "❌ No camera available on this device";
+            return; // stop
+        }
+
+        // Démarrer le scan sur la première caméra disponible
+        const deviceId = videoDevices[0].deviceId;
+
+        codeReader.decodeFromVideoDevice(deviceId, 'video', (result, err) => {
+            if (result) {
+                resultDiv.innerHTML = result.text;
+                codeReader.reset();
+                window.location.href = `/src/public/product.html?code=${result.text}`;
+            }
+            if (err && !(err instanceof ZXing.NotFoundException)) {
+                console.error(err);
+                resultDiv.innerHTML = "Scan error";
+            }
+        });
+
+    } catch (err) {
+        console.error(err);
+        resultDiv.innerHTML = "Camera error";
+    }
+}
+
+    function resetScanner() {
+        codeReader.reset();
+        resultDiv.innerHTML = "";
+
+        if (currentStream) {
+            currentStream.getTracks().forEach(track => track.stop());
+        }
+    }
+
+    // events
+    document.getElementById('startButton').addEventListener('click', startScanner);
+    document.getElementById('resetButton').addEventListener('click', resetScanner);
+
+    // init
+    initDevices();
+});
+</script>
+
+</body>
+
+</html>

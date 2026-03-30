@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scanner Alimentaire</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="scanner-panel">
+      <div class="scanner-header">
+        <span class="label">Caméra</span>
+        <div class="status-dot" id="statusDot"></div>
+      </div>
+      <div class="video-wrapper">
+        <video id="video" playsinline muted></video>
+        <div class="scan-overlay">
+          <div class="scan-frame" id="scanFrame">
+            <div class="scan-line"></div>
+          </div>
+        </div>
+      </div>
+      <div class="scanner-controls">
+        <button class="btn btn-primary" id="startButton">▶ Démarrer</button>
+        <button class="btn btn-secondary" id="resetButton">↺ Reset</button>
+      </div>
+      <div id="sourceSelectPanel">
+        <label for="sourceSelect">Source vidéo</label>
+        <select id="sourceSelect"></select>
+      </div>
+    </div>
+
+
+    <div class="manual-section">
+      <div class="input-wrapper">
+        <input type="text" id="manualBarcode" placeholder="Code-barres (ex: 7622210449283)" maxlength="14">
+      </div>
+      <button class="btn btn-primary" id="searchButton">→</button>
+    </div>
+
+
+    <div class="stale-warning" id="staleWarning">
+      <span>⚠</span>
+      <span id="staleText"></span>
+    </div>
+
+    <div class="loading-card" id="loadingCard">
+      <div class="spinner"></div>
+      <span class="loading-text">RÉCUPÉRATION DES DONNÉES…</span>
+    </div>
+
+    <div class="error-card" id="errorCard"></div>
+
+    <div class="product-card" id="productCard">
+      <div class="product-top">
+        <div id="productImageWrap"></div>
+        <div class="product-meta">
+          <div class="product-name" id="productName">—</div>
+          <div class="product-brand" id="productBrand"></div>
+          <div class="product-barcode" id="productBarcode"></div>
+        </div>
+        <div id="nutriscoreWrap"></div>
+      </div>
+
+      <div class="slider-section">
+        <div class="slider-label">
+          <span class="title">Quantité</span>
+          <span class="slider-value" id="sliderDisplay">100 g</span>
+        </div>
+        <input type="range" id="quantitySlider" min="1" step="1">
+      </div>
+
+      <div class="nutrition-section">
+        <div class="nutrition-title">Valeurs nutritionnelles</div>
+        <div id="nutritionRows"></div>
+      </div>
+    </div>
+
+  <script src="product.js"></script>
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+
+</body>
+
+</html>
